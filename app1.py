@@ -1,55 +1,36 @@
+"""CLI utility for recognizing faces in a photo and awarding points."""
+
+import argparse
 import os
-import mysql.connector
-from deepface import DeepFace
-# Constants
-PHOTO_TO_CHECK = 'uploaded_images/104.jpg'  # Replace this with your photo path
-KNOWN_FOLDER = 'uploaded_images' # Folder for known images
-DB_HOST = 'localhost'
-DB_USER = 'root' # Replace with your MySQL username
-DB_PASSWORD = '175369' # Replace with your MySQL password
-DB_NAME = 'trash_tracker'
-# Connect to MySQL
-conn = mysql.connector.connect(
-    host=DB_HOST,
-    user=DB_USER,
-    password=DB_PASSWORD,
-    database=DB_NAME
-)
-cursor = conn.cursor()
-# Get known faces from database
-def get_known_faces():
-    cursor.execute("SELECT id, image_path FROM students")
-    return cursor.fetchall()
 
-# Match photo against known faces
-def recognize_face(PHOTO_TO_CHECK):
-    known_faces = get_known_faces()
-    for roll, img_path in known_faces:
-        try:
-            res=DeepFace.verify(PHOTO_TO_CHECK,img_path)
-            if res['verified']:
-                return roll
-        except Exception as e:
-            print(f"Error comparing with {roll}: {e}")
-    return None
+from db_utils import add_points, get_known_faces, init_db, log_recognition
+from video_utils import recognize_face_in_frame
 
-# Update points if matched
-def update_points(id):
-    cursor.execute("UPDATE students SET points = points + 1 WHERE id = %s", (id,))
-    conn.commit()
-    print(f"Points updated for: {id}")
 
-# Main execution
-if __name__ == '__main__':
-    if not os.path.exists(PHOTO_TO_CHECK):
-        print("Input photo not found.")
+def process_photo(photo_path, points=1, db_path=None, verifier=None):
+    """Recognize a student in photo_path and award points if matched."""
+    if not os.path.exists(photo_path):
+        raise FileNotFoundError(f"Input photo not found: {photo_path}")
+
+    init_db(db_path=db_path)
+    known_faces = get_known_faces(db_path=db_path)
+    matched_roll = recognize_face_in_frame(photo_path, known_faces, verifier=verifier)
+    if matched_roll:
+        add_points(matched_roll, points=points, db_path=db_path)
+        log_recognition(os.path.basename(photo_path), "image", [matched_roll], points, db_path=db_path)
     else:
-        matched_roll = recognize_face(PHOTO_TO_CHECK)
-        print(matched_roll)
-        if matched_roll:
-            update_points(matched_roll)
-            print(f"Recognized: {matched_roll}")
-        else:
-            print("No match found.")
+        log_recognition(os.path.basename(photo_path), "image", [], 0, db_path=db_path)
+    return matched_roll
 
 
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Recognize a student face from an image.")
+    parser.add_argument("photo", help="Path to the photo to check.")
+    parser.add_argument("--points", type=int, default=1, help="Points to award on match.")
+    args = parser.parse_args()
+
+    roll = process_photo(args.photo, points=args.points)
+    if roll:
+        print(f"Recognized: {roll} (+{args.points} points)")
+    else:
+        print("No match found.")

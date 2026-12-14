@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Trash Tracker - Face Recognition Upload</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/logo.jpeg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="login-box">
+      <center><img src="{{ url_for('static', filename='images/logo.jpeg') }}" alt="Trash Tracker" class="profile-img"></center>
+      <h1 class="title">Upload Proof</h1>
+      <p class="subtitle">Upload an image or video for DeepFace recognition</p>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <ul style="color: #047857; margin-bottom: 1rem; padding-left: 1.2rem;">
+            {% for message in messages %}
+              <li>{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
+
+      <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+        <label>Image or Video File</label>
+        <input type="file" name="media" accept="image/*,video/*" required>
+        <button type="submit">Upload &amp; Match</button>
+      </form>
+
+      <p class="signup-text">
+        <a href="{{ url_for('profile') }}">Back to Dashboard</a>
+      </p>
+    </div>
+  </div>
+</body>
+</html>

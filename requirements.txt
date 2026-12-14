@@ -1,0 +1,7 @@
+flask>=3.0.0
+werkzeug>=3.0.0
+deepface>=0.0.93
+tf-keras>=2.16.0
+opencv-python>=4.9.0
+mysql-connector-python>=8.4.0
+pytest>=8.0.0

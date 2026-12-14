@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Trash Tracker - Sign Up</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/logo.jpeg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}"/>
+</head>
+<body>
+
+  <div class="container">
+    <div class="login-box">
+      <center><img src="{{ url_for('static', filename='images/logo.jpeg') }}" alt="Trash Tracker" class="profile-img"></center>
+      <h1 class="title">Create Account</h1>
+      <p class="subtitle">Join Trash Tracker and earn reward points</p>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <ul style="color: #b91c1c; margin-bottom: 1rem; padding-left: 1.2rem;">
+            {% for message in messages %}
+              <li>{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
+
+      <form action="{{ url_for('register') }}" method="POST">
+        <label>Roll Number</label>
+        <input type="text" name="username" placeholder="e.g. 24IT099" required />
+
+        <label>Full Name</label>
+        <input type="text" name="full_name" placeholder="Enter your full name" required />
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Create a password" required />
+
+        <button type="submit">Sign Up</button>
+      </form>
+
+      <p class="signup-text">
+        Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+      </p>
+    </div>
+  </div>
+
+</body>
+</html>

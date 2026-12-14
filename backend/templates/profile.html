@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Trash Tracker - Dashboard</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/logo.jpeg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='profile.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="gradient-bg">
+    <div class="dashboard-container">
+
+      <!-- Header -->
+      <div class="header">
+        <img src="{{ url_for('static', filename='images/logo.jpeg') }}" alt="Trash Tracker" class="profile-img">
+        <h1>Trash Tracker</h1>
+        <p>Student Reward Dashboard</p>
+      </div>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div style="background: #ecfdf5; color: #065f46; padding: 0.75rem 1rem; border-radius: 10px; margin-bottom: 1.5rem;">
+            {% for message in messages %}
+              <p style="margin: 0.2rem 0;">{{ message }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <!-- Main Flex Section -->
+      <div class="main-flex">
+
+        <!-- Profile Card -->
+        <div class="card profile-card">
+          <img src="{{ user.image_path }}" alt="Student" class="profile-img">
+          <div class="profile-details">
+            <h2>{{ user.full_name }}</h2>
+            <p><strong>Roll No:</strong> {{ user.username }}</p>
+            <p><strong>Reward Points:</strong> {{ user.score }}</p>
+            <p><strong>Position:</strong> {{ position }}</p>
+            <div style="display: flex; flex-direction: column; gap: 0.6rem; align-items: center; margin-top: 1rem;">
+              <a href="{{ url_for('upload') }}" style="width: 80%; text-decoration: none;">
+                <button type="button" style="width: 100%;">Upload Waste Proof</button>
+              </a>
+              <form action="{{ url_for('logout') }}" style="width: 80%;">
+                <button type="submit" style="width: 100%;">Logout</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leaderboard Table Card -->
+        <div class="card leaderboard-card">
+          <h3 class="section-title">Top 5 Reward Holders</h3>
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>Position</th>
+                <th>Name</th>
+                <th>Roll No</th>
+                <th>Points</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for player in scores %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ player.name }}</td>
+                <td>{{ player.roll_no }}</td>
+                <td>{{ player.score }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

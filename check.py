@@ -1,49 +1,43 @@
-import cv2
-from deepface import DeepFace
+"""CLI utility for recognizing faces in a video and awarding points."""
+
+import argparse
 import os
 
-# Load known faces
-known_faces = []
-known_dir = "uploaded_videos"  # Folder with reference images
-for img in os.listdir(known_dir):
-    path = os.path.join(known_dir, img)
-    roll = os.path.splitext(img)[0]
-    known_faces.append((roll, path))
+from db_utils import add_points, get_known_faces, init_db, log_recognition
+from video_utils import recognize_faces_in_video
 
-# Load video
-video_path = "uploaded_videos/104.mp4"  # Replace with your video file path
-cap = cv2.VideoCapture(video_path)
 
-matched_rolls = set()
+def process_video(video_path, points=5, frame_interval=30, db_path=None, verifier=None):
+    """Recognize students in a video and award points to each matched student."""
+    init_db(db_path=db_path)
+    known_faces = get_known_faces(db_path=db_path)
+    matched_rolls = recognize_faces_in_video(
+        video_path,
+        known_faces,
+        frame_interval=frame_interval,
+        verifier=verifier,
+    )
+    for roll in matched_rolls:
+        add_points(roll, points=points, db_path=db_path)
+    log_recognition(
+        os.path.basename(video_path),
+        "video",
+        matched_rolls,
+        points if matched_rolls else 0,
+        db_path=db_path,
+    )
+    return matched_rolls
 
-def recognize_face(frame):
-    for roll, img_path in known_faces:
-        try:
-            result = DeepFace.verify(frame, img_path, enforce_detection=False)
-            if result["verified"]:
-                return roll
-        except Exception as e:
-            print(f"Error comparing with {roll}: {e}")
-    return None
 
-frame_count = 0
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Recognize student faces from a video.")
+    parser.add_argument("video", help="Path to the video file.")
+    parser.add_argument("--points", type=int, default=5, help="Points per recognized student.")
+    parser.add_argument("--interval", type=int, default=30, help="Frame sampling interval.")
+    args = parser.parse_args()
 
-while cap.isOpened():
-    ret, frame = cap.read()
-    if not ret:
-        break
-
-    if frame_count % 30 == 0:  # Check every 30 frames
-        roll = recognize_face(frame)
-        if roll:
-            matched_rolls.add(roll)
-            print(f"Match found: {roll}")
-    
-    frame_count += 1
-
-cap.release()
-
-if matched_rolls:
-    print("Recognized roll numbers:", matched_rolls)
-else:
-    print("No match found.")
+    rolls = process_video(args.video, points=args.points, frame_interval=args.interval)
+    if rolls:
+        print("Recognized roll numbers:", sorted(rolls))
+    else:
+        print("No match found.")
